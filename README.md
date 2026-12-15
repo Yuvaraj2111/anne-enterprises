@@ -42,6 +42,10 @@ Until you upload photos, every product, project and post shows a built-in **arch
 
 ---
 
+## Hosting on Vercel
+
+See **[DEPLOY-VERCEL.md](DEPLOY-VERCEL.md)** for step-by-step instructions (one Vercel project, Neon Postgres, Vercel Blob for uploads).
+
 ## Quick start (Docker, recommended)
 
 ```bash
@@ -52,7 +56,7 @@ docker compose up --build
 * Admin: http://localhost:8080/admin (login `admin` / `admin123`; change these first, see below)
 * API docs: http://localhost:8080/api/docs (or http://localhost:8000/api/docs when running locally)
 
-The first start creates the tables, seeds the catalogue and builds the catalogue PDF.
+The first start creates the tables and seeds the catalogue. The catalogue PDF is generated live at `/api/catalogue.pdf`.
 
 ## Local development (without Docker)
 
@@ -69,7 +73,6 @@ python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\
 pip install -r requirements.txt
 cp .env.example .env                                   # then edit values
 python -m app.seed                                     # tables + starter content (use --reset to wipe)
-python -m app.catalogue                                # builds uploads/anne-catalogue.pdf
 uvicorn app.main:app --reload --port 8000
 ```
 

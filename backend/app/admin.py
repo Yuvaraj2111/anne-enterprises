@@ -9,17 +9,22 @@ from sqladmin import Admin, BaseView, ModelView, expose
 from sqladmin.authentication import AuthenticationBackend, login_required
 from sqladmin.filters import AllUniqueStringValuesFilter, BooleanFilter
 from sqlalchemy import func, select
+from starlette.middleware import Middleware
 from starlette.requests import Request
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 from wtforms import FloatField
 
 from . import models as m
+from . import storage
 from .config import get_settings
 from .database import SessionLocal, engine
 
 settings = get_settings()
 TEMPLATES = str(Path(__file__).parent / "templates")
 ALLOWED_UPLOADS = {".jpg", ".jpeg", ".png", ".webp", ".svg", ".gif", ".pdf", ".mp4"}
-MAX_UPLOAD_MB = 25
+# Vercel functions accept request bodies up to 4.5 MB, so uploads through the admin are capped at 4 MB there.
+# Upload bigger files (videos, large PDFs) straight to the Blob store (see DEPLOY-VERCEL.md).
+MAX_UPLOAD_MB = 4 if settings.on_vercel else 25
 
 
 class AdminAuth(AuthenticationBackend):
@@ -213,8 +218,6 @@ class MediaLibrary(BaseView):
 
     @expose("/media", methods=["GET", "POST"])
     async def media(self, request: Request):
-        upload_dir = Path(settings.upload_dir)
-        upload_dir.mkdir(parents=True, exist_ok=True)
         error = uploaded = None
         if request.method == "POST":
             form = await request.form()
@@ -231,17 +234,17 @@ class MediaLibrary(BaseView):
                 else:
                     stem = re.sub(r"[^a-z0-9]+", "-", Path(f.filename).stem.lower()).strip("-")[:50] or "file"
                     name = f"{stem}-{uuid.uuid4().hex[:6]}{ext}"
-                    (upload_dir / name).write_bytes(data)
-                    uploaded = f"{settings.public_base_url}/uploads/{name}"
-        files = sorted(upload_dir.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True)
-        items = [
-            {"name": p.name, "url": f"{settings.public_base_url}/uploads/{p.name}",
-             "is_image": p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp", ".svg", ".gif"},
-             "kb": round(p.stat().st_size / 1024)}
-            for p in files if p.is_file() and not p.name.startswith(".")
-        ]
+                    try:
+                        uploaded = await storage.save(name, data, getattr(f, "content_type", None))
+                    except Exception as exc:  # show storage problems in the page instead of a 500
+                        error = f"Upload failed: {exc}"
+        try:
+            items = await storage.list_files()
+        except Exception as exc:
+            items, error = [], error or f"Could not list files: {exc}"
         return await self.templates.TemplateResponse(
-            request, "media.html", {"items": items, "error": error, "uploaded": uploaded}
+            request, "media.html",
+            {"items": items, "error": error, "uploaded": uploaded, "max_mb": MAX_UPLOAD_MB},
         )
 
 
@@ -251,6 +254,8 @@ def setup_admin(app: FastAPI) -> Admin:
         authentication_backend=AdminAuth(secret_key=settings.secret_key),
         title="AnnE Enterprises · Admin",
         templates_dir=TEMPLATES,
+        # Behind Vercel / nginx: trust X-Forwarded-Proto so admin links and assets use https
+        middlewares=[Middleware(ProxyHeadersMiddleware, trusted_hosts="*")],
     )
     for view in (EnquiryAdmin, ProductLineAdmin, CategoryAdmin, ProductAdmin, RoomAdmin, ProjectAdmin,
                  TestimonialAdmin, BlogAdmin, FaqAdmin, AwardAdmin, BrochureAdmin, ShowroomAdmin, JobAdmin,

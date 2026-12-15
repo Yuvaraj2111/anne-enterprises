@@ -1,0 +1,27 @@
+# Used by Vercel to deploy the whole site (React build + FastAPI API + admin) as one project.
+# Docker / local dev keep using backend/requirements.txt.
+[project]
+name = "anne-enterprises"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168",
+    "uvicorn>=0.30",
+    "SQLAlchemy>=2.0",
+    "psycopg[binary]>=3.2",
+    "pydantic-settings>=2.4",
+    "email-validator>=2.2",
+    "sqladmin>=0.20",
+    "itsdangerous>=2.2",
+    "python-multipart>=0.0.9",
+    "reportlab>=4.2",
+    "vercel-blob>=0.5",
+]
+
+[tool.vercel]
+# The FastAPI app lives in backend/app/main.py
+entrypoint = "backend.app.main:app"
+
+[tool.vercel.scripts]
+# Builds the React site into frontend/dist, which FastAPI serves (and Vercel puts on its CDN)
+build = "sh scripts/vercel-build.sh"

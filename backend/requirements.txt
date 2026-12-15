@@ -1,4 +1,4 @@
-fastapi>=0.115
+fastapi>=0.168
 uvicorn[standard]>=0.30
 SQLAlchemy>=2.0
 psycopg[binary]>=3.2
@@ -8,3 +8,4 @@ sqladmin>=0.20
 itsdangerous>=2.2
 python-multipart>=0.0.9
 reportlab>=4.2
+vercel-blob>=0.5

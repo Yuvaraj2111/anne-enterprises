@@ -305,7 +305,7 @@ def seed(reset: bool = False) -> None:
                           latitude=13.0827, longitude=80.2707))
 
         db.add(m.Brochure(title="Product catalogue", description="Windows, doors, partitions and accessories",
-                          file_url="/uploads/anne-catalogue.pdf"))
+                          file_url="/api/catalogue.pdf"))
 
         db.add_all([
             m.JobOpening(title="Sales consultant", department="Sales", location="Chennai", employment_type="Full time",

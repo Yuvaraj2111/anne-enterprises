@@ -6,5 +6,5 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
 RUN mkdir -p uploads
 EXPOSE 8000
-# Create tables + seed (only when empty), build the catalogue PDF once, then serve
-CMD sh -c "python -m app.seed && ([ -f uploads/anne-catalogue.pdf ] || python -m app.catalogue) && uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"
+# Create tables + seed (only when empty), then serve (the catalogue PDF is generated live at /api/catalogue.pdf)
+CMD sh -c "python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"

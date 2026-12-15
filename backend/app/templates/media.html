@@ -2,7 +2,7 @@
 {% block content %}
 <div class="col-12"><div class="w-100">
   <h2 class="mb-1">Media library</h2>
-  <p class="text-secondary mb-3">Upload photos, brochures (PDF) or videos, then copy the URL into a product, project, blog post or brochure.</p>
+  <p class="text-secondary mb-3">Upload photos, brochures (PDF) or videos, then copy the URL into a product, project, blog post or brochure. Maximum {{ max_mb }} MB per file.</p>
   {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
   {% if uploaded %}<div class="alert alert-success">Uploaded. URL: <code>{{ uploaded }}</code></div>{% endif %}
   <form method="post" enctype="multipart/form-data" class="card card-body mb-4 d-flex flex-row gap-3 align-items-center">

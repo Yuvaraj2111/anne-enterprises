@@ -1,4 +1,9 @@
-"""Build a simple product catalogue PDF from the database: python -m app.catalogue"""
+"""Build a simple product catalogue PDF from the database.
+
+The website serves it live at /api/catalogue.pdf (no disk needed, so it works on Vercel).
+You can still write a copy to disk with: python -m app.catalogue
+"""
+from io import BytesIO
 from pathlib import Path
 
 from reportlab.lib.colors import HexColor
@@ -14,9 +19,10 @@ from .database import SessionLocal
 BLUE, AMBER, INK = HexColor("#174A9C"), HexColor("#FFBF00"), HexColor("#1B2233")
 
 
-def build(path: Path) -> Path:
+def build(path) -> object:
+    """Write the PDF to a file path or a binary file-like object."""
     W, H = A4
-    c = canvas.Canvas(str(path), pagesize=A4)
+    c = canvas.Canvas(str(path) if isinstance(path, Path) else path, pagesize=A4)
     c.setTitle("AnnE Enterprises – Product catalogue")
     # cover
     c.setFillColor(BLUE); c.rect(0, 0, W, H, fill=1, stroke=0)
@@ -56,6 +62,12 @@ def build(path: Path) -> Path:
     c.drawString(50, 30, "Specifications are indicative. Final details are confirmed after site measurement.")
     c.save()
     return path
+
+
+def build_bytes() -> bytes:
+    buf = BytesIO()
+    build(buf)
+    return buf.getvalue()
 
 
 if __name__ == "__main__":
