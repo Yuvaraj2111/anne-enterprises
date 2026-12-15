@@ -1,0 +1,40 @@
+{% extends "sqladmin/layout.html" %}
+{% block content %}
+<div class="col-12"><div class="w-100">
+  <h2 class="mb-1">Dashboard</h2>
+  <p class="text-secondary mb-4">Leads coming in from the website, and what's published.</p>
+  <div class="row row-cards mb-4">
+    {% for label, n in counts.items() %}
+    <div class="col-sm-6 col-lg-3">
+      <div class="card card-sm"><div class="card-body">
+        <div class="text-secondary">{{ label }}</div>
+        <div class="h1 mb-0">{{ n }}</div>
+      </div></div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="row row-cards mb-4">
+    <div class="col-md-6"><div class="card"><div class="card-header"><h3 class="card-title">Enquiries by status</h3></div>
+      <div class="card-body">{% for k, v in by_status.items() %}<span class="badge bg-blue-lt me-2 mb-2 p-2">{{ k }}: {{ v }}</span>{% else %}No enquiries yet.{% endfor %}</div></div></div>
+    <div class="col-md-6"><div class="card"><div class="card-header"><h3 class="card-title">Enquiries by type</h3></div>
+      <div class="card-body">{% for k, v in by_kind.items() %}<span class="badge bg-yellow-lt me-2 mb-2 p-2">{{ k }}: {{ v }}</span>{% else %}No enquiries yet.{% endfor %}</div></div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Latest enquiries</h3></div>
+    <div class="table-responsive"><table class="table card-table table-vcenter">
+      <thead><tr><th>#</th><th>When</th><th>Type</th><th>Name</th><th>Phone</th><th>City</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for e in latest %}
+        <tr>
+          <td><a href="{{ url_for('admin:details', identity='enquiry', pk=e.id) }}">{{ e.id }}</a></td>
+          <td>{{ e.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+          <td>{{ e.kind }}</td><td>{{ e.name }}</td><td><a href="tel:{{ e.phone }}">{{ e.phone }}</a></td>
+          <td>{{ e.city or '—' }}</td><td><span class="badge">{{ e.status }}</span></td>
+        </tr>
+      {% else %}<tr><td colspan="7" class="text-secondary">Nothing yet — submissions from the website appear here.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+</div>
+</div>
+{% endblock %}

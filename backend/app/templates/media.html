@@ -1,0 +1,28 @@
+{% extends "sqladmin/layout.html" %}
+{% block content %}
+<div class="col-12"><div class="w-100">
+  <h2 class="mb-1">Media library</h2>
+  <p class="text-secondary mb-3">Upload photos, brochures (PDF) or videos, then copy the URL into a product, project, blog post or brochure.</p>
+  {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+  {% if uploaded %}<div class="alert alert-success">Uploaded. URL: <code>{{ uploaded }}</code></div>{% endif %}
+  <form method="post" enctype="multipart/form-data" class="card card-body mb-4 d-flex flex-row gap-3 align-items-center">
+    <input type="file" name="file" class="form-control" accept=".jpg,.jpeg,.png,.webp,.svg,.gif,.pdf,.mp4" required>
+    <button class="btn btn-primary" type="submit">Upload</button>
+  </form>
+  <div class="row row-cards">
+    {% for f in items %}
+    <div class="col-sm-6 col-md-4 col-xl-3">
+      <div class="card">
+        {% if f.is_image %}<img src="{{ f.url }}" class="card-img-top" style="height:160px;object-fit:cover">
+        {% else %}<div class="card-img-top d-flex align-items-center justify-content-center bg-light" style="height:160px"><i class="fa-solid fa-file fa-3x text-secondary"></i></div>{% endif %}
+        <div class="card-body p-2">
+          <div class="small text-truncate" title="{{ f.name }}">{{ f.name }} · {{ f.kb }} KB</div>
+          <input class="form-control form-control-sm mt-1" value="{{ f.url }}" readonly onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value)">
+        </div>
+      </div>
+    </div>
+    {% else %}<p class="text-secondary">No files yet.</p>{% endfor %}
+  </div>
+</div>
+</div>
+{% endblock %}
