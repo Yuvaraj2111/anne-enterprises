@@ -121,7 +121,7 @@ function Estimator() {
               <label><span>City</span><input name="city" /></label>
               <input name="website" className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" />
             </div>
-            <button className="btn btn-blue" disabled={!result}>Send me this estimate</button>
+            <button className="btn btn-navy" disabled={!result}>Send me this estimate</button>
           </form>
         )}
       </aside>
@@ -136,7 +136,7 @@ export default function Enquire() {
   usePageTitle(tab === "estimate" ? "Quick estimate" : "Book a consultation");
   return (
     <>
-      <PageHero crumbs={[["Contact"], [tab === "estimate" ? "Quick estimate" : "Book a consultation"]]} kicker="§ Talk to our team"
+      <PageHero crumbs={[["Contact"], [tab === "estimate" ? "Quick estimate" : "Book a consultation"]]} kicker="Talk to our team"
         title={tab === "estimate" ? "Get a quick estimate" : "Book a free consultation"}>
         <p>{tab === "estimate"
           ? "Enter your opening sizes for an indicative price range. Final pricing follows a free site measurement."
@@ -191,7 +191,7 @@ export function Brochures() {
   }
   return (
     <>
-      <PageHero crumbs={[["Download brochure"]]} kicker="§ Resources" title="Download our brochure" drawing="combination">
+      <PageHero crumbs={[["Download brochure"]]} kicker="Resources" title="Download our brochure" drawing="combination">
         <p>Everything in our range in one place: styles, materials, glass, colours and hardware.</p>
       </PageHero>
       <section className="section">
@@ -210,7 +210,7 @@ export function Brochures() {
           {files ? (
             <div className="form-done">
               <h3>Your downloads are ready</h3>
-              {files.map((f) => <p key={f.url}><a className="btn btn-blue" href={mediaUrl(f.url)} target="_blank" rel="noreferrer">Download {f.title}</a></p>)}
+              {files.map((f) => <p key={f.url}><a className="btn btn-navy" href={mediaUrl(f.url)} target="_blank" rel="noreferrer">Download {f.title}</a></p>)}
             </div>
           ) : (
             <form className="form" onSubmit={submit}>
@@ -223,7 +223,7 @@ export function Brochures() {
                 <input name="website" className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" />
               </div>
               {err && <p className="form-error">{err}</p>}
-              <button className="btn btn-blue" disabled={!picked.length}>Get the brochure</button>
+              <button className="btn btn-navy" disabled={!picked.length}>Get the brochure</button>
             </form>
           )}
         </div>
@@ -244,7 +244,7 @@ export function LocateUs() {
     : null;
   return (
     <>
-      <PageHero crumbs={[["Locate us"]]} kicker="§ Find us" title="Visit a studio near you">
+      <PageHero crumbs={[["Locate us"]]} kicker="Find us" title="Visit a studio near you">
         <p>See the products in person, try the hardware and talk to our specialists.</p>
         <div className="filter-inline">
           <label><span className="mono">City</span>

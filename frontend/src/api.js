@@ -5,7 +5,7 @@ const BASE = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 
 export function mediaUrl(url) {
   if (!url) return null;
-  if (/^https?:\/\//.test(url)) return url;
+  if (/^https?:\/\/|^\/images\//.test(url)) return url; // full links, and pictures shipped with the site
   return `${BASE}${url}`;
 }
 

@@ -1,3 +1,4 @@
+import logging
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -11,11 +12,17 @@ from starlette.concurrency import run_in_threadpool
 from .admin import setup_admin
 from .api import router
 from .catalogue import build_bytes
+from .collection_content import apply_updates
 from .config import get_settings
-from .database import Base, engine
+from .database import Base, SessionLocal, engine
 
 settings = get_settings()
 REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def update_content() -> None:
+    with SessionLocal() as db:
+        apply_updates(db)
 
 
 @asynccontextmanager
@@ -24,6 +31,11 @@ async def lifespan(_: FastAPI):
     # (see DEPLOY-VERCEL.md) instead of on every cold start.
     if not settings.on_vercel:
         Base.metadata.create_all(engine)
+    # One-time content update for a database seeded by an earlier version. Never stops the site from starting.
+    try:
+        await run_in_threadpool(update_content)
+    except Exception:
+        logging.getLogger("uvicorn.error").exception("Content update skipped")
     yield
 
 

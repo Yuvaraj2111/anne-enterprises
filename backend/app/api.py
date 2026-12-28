@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from . import models as m
 from . import schemas as s
+from .collection_content import FLAGS
 from .database import get_db
 
 router = APIRouter(prefix="/api", tags=["public"])
@@ -18,6 +19,7 @@ def card(p: m.Product) -> s.ProductCard:
     c.category_slug = p.category.slug
     c.category_name = p.category.name
     c.material = p.category.material
+    c.highlights = [f["title"] for f in p.features or [] if isinstance(f, dict) and f.get("highlight") and f.get("title")][:3]
     return c
 
 
@@ -31,10 +33,18 @@ def active_products():
     )
 
 
+def flag(db: Session, key: str) -> bool:
+    """An on/off switch from Site settings. A missing or empty row uses the default in FLAGS."""
+    value = db.scalar(select(m.SiteSetting.value).where(m.SiteSetting.key == key))
+    return (value or FLAGS[key][0]).strip().lower() in {"true", "1", "yes", "on"}
+
+
 # ---------------------------------------------------------------- site / navigation
 @router.get("/settings")
 def site_settings(db: Session = Depends(get_db)) -> dict[str, str | None]:
-    return {row.key: row.value for row in db.scalars(select(m.SiteSetting))}
+    out = {row.key: row.value for row in db.scalars(select(m.SiteSetting)) if not row.key.startswith("_")}
+    out.update({key: "true" if flag(db, key) else "false" for key in FLAGS})
+    return out
 
 
 @router.get("/nav", response_model=list[s.LineOut])
@@ -159,6 +169,8 @@ def room_detail(slug: str, db: Session = Depends(get_db)):
 # ---------------------------------------------------------------- content
 @router.get("/projects", response_model=list[s.ProjectOut])
 def projects(featured: bool | None = None, segment: str | None = None, db: Session = Depends(get_db)):
+    if not flag(db, "show_projects_stories"):
+        return []
     stmt = select(m.Project).where(m.Project.is_published)
     if featured is not None:
         stmt = stmt.where(m.Project.is_featured == featured)
@@ -169,6 +181,8 @@ def projects(featured: bool | None = None, segment: str | None = None, db: Sessi
 
 @router.get("/testimonials", response_model=list[s.TestimonialOut])
 def testimonials(db: Session = Depends(get_db)):
+    if not flag(db, "show_projects_stories"):
+        return []
     return db.scalars(
         select(m.Testimonial).where(m.Testimonial.is_published).order_by(m.Testimonial.sort_order)
     ).all()

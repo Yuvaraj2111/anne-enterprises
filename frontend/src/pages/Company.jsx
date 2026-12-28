@@ -14,7 +14,7 @@ export function About() {
   usePageTitle("Who we are");
   return (
     <>
-      <PageHero crumbs={[["Who we are"]]} kicker="§ About AnnE Enterprises" title="We make openings work better" drawing="villa">
+      <PageHero crumbs={[["Who we are"]]} kicker="About AnnE Enterprises" title="We make openings work better" drawing="villa">
         <p>AnnE Enterprises designs, fabricates and installs uPVC and aluminium windows, doors, partitions and enclosures for homes and businesses. We handle every step ourselves — from the first measurement to the final clean-up — so you deal with one accountable team.</p>
       </PageHero>
       <section className="section">
@@ -26,7 +26,7 @@ export function About() {
       </section>
       <section className="section tint">
         <div className="wrap two-col">
-          <SectionHead index="01" kicker="What we believe" title="Good windows should go unnoticed" />
+          <SectionHead kicker="What we believe" title="Good windows should go unnoticed" />
           <div className="prose">
             <p>The best window is one you never think about: it opens easily, closes tight, keeps out the rain, the dust and the noise, and looks as good in ten years as it did on day one.</p>
             <p>That's why we focus on the unglamorous details — accurate surveys, reinforced profiles, proper seals and careful installation — and explain every choice in plain language.</p>
@@ -35,7 +35,7 @@ export function About() {
       </section>
       <section className="section" id="presence">
         <div className="wrap two-col">
-          <SectionHead index="02" kicker="Our presence" title="Where we work">
+          <SectionHead kicker="Our presence" title="Where we work">
             Based in {settings.address || "Tamil Nadu"}, serving homeowners, architects and builders across the region.
           </SectionHead>
           <div>
@@ -47,7 +47,7 @@ export function About() {
       {awards.length > 0 && (
         <section className="section tint" id="awards">
           <div className="wrap">
-            <SectionHead index="03" kicker="Recognition" title="Awards & certifications" />
+            <SectionHead kicker="Recognition" title="Awards & certifications" />
             <div className="awards">{awards.map((a) => (
               <div key={a.id} className="award"><span className="mono">{a.year}</span><b>{a.title}</b><span>{a.issuer}</span></div>
             ))}</div>
@@ -56,7 +56,7 @@ export function About() {
       )}
       <section className="section" id="sustainability">
         <div className="wrap two-col">
-          <SectionHead index="04" kicker="Sustainability" title="Built to last, built to save" />
+          <SectionHead kicker="Sustainability" title="Built to last, built to save" />
           <div className="features">
             {[["Lower energy use", "Tight seals and insulated glass reduce air-conditioning load."], ["Long service life", "Frames that don't rot, rust or need repainting means fewer replacements."], ["Recyclable materials", "uPVC and aluminium offcuts are collected and sent for recycling."], ["Lead-free profiles", "We use lead-free uPVC formulations."]].map(([t, d], i) => (
               <div key={t} className="feature"><span className="mono">0{i + 1}</span><h3>{t}</h3><p>{d}</p></div>
@@ -80,7 +80,7 @@ export function Difference() {
   ];
   return (
     <>
-      <PageHero crumbs={[["The AnnE difference"]]} kicker="§ What sets us apart" title="The AnnE difference" drawing="tilt-turn">
+      <PageHero crumbs={[["The AnnE difference"]]} kicker="What sets us apart" title="The AnnE difference" drawing="tilt-turn">
         <p>Plenty of companies sell windows. Here is what we do differently, and why it matters once the frames are on your wall.</p>
       </PageHero>
       <section className="section">
@@ -95,7 +95,7 @@ export function Difference() {
           ))}
         </div>
       </section>
-      <section className="section blueprint-dark">
+      <section className="section dark">
         <div className="wrap">
           <SectionHead kicker="Our process" title="Eight steps, one team" light />
           <ol className="timeline">
@@ -105,14 +105,21 @@ export function Difference() {
       </section>
       <section className="section">
         <div className="wrap center">
-          <Link to="/enquire-now" className="btn btn-blue">Book a consultation</Link>
+          <Link to="/enquire-now" className="btn btn-navy">Book a consultation</Link>
         </div>
       </section>
     </>
   );
 }
 
+/** Hidden until show_projects_stories is "true" in the admin (Site settings). */
 export function Projects() {
+  const { ready, showStories } = useSite();
+  if (!ready) return <Loading />;
+  return showStories ? <ProjectsPage /> : <NotFound />;
+}
+
+function ProjectsPage() {
   const projects = useApi("/projects").data || [];
   const [seg, setSeg] = useState("All");
   const segments = ["All", ...new Set(projects.map((p) => p.segment).filter(Boolean))];
@@ -120,7 +127,7 @@ export function Projects() {
   const list = projects.filter((p) => seg === "All" || p.segment === seg);
   return (
     <>
-      <PageHero crumbs={[["Projects & stories"]]} kicker="§ Inspiration" title="Projects & stories">
+      <PageHero crumbs={[["Projects & stories"]]} kicker="Inspiration" title="Projects & stories">
         <p>Homes, resorts and workplaces where our windows and doors are part of the everyday.</p>
         <div className="tabs">{segments.map((s) => <button key={s} className={seg === s ? "is-on" : ""} onClick={() => setSeg(s)}>{s}</button>)}</div>
       </PageHero>
@@ -138,7 +145,7 @@ export function Projects() {
         </div>
       </section>
       <Testimonials />
-      <BlogStrip index="" title="From the blog" />
+      <BlogStrip title="From the blog" />
     </>
   );
 }
@@ -150,7 +157,7 @@ export function Blog() {
   usePageTitle("Blog", "Guides and ideas for choosing windows and doors.");
   return (
     <>
-      <PageHero crumbs={[["Blog"]]} kicker="§ The AnnE edit" title="Ideas, guides & care">
+      <PageHero crumbs={[["Blog"]]} kicker="The AnnE edit" title="Ideas, guides & care">
         <p>Practical advice for choosing, using and caring for your windows and doors.</p>
         <div className="tabs">{tags.map((t) => <button key={t} className={tag === t ? "is-on" : ""} onClick={() => setTag(t)}>{t}</button>)}</div>
       </PageHero>
@@ -197,7 +204,7 @@ export function Careers() {
   usePageTitle("Careers");
   return (
     <>
-      <PageHero crumbs={[["Careers"]]} kicker="§ Join us" title="Build a career with AnnE" drawing="swing">
+      <PageHero crumbs={[["Careers"]]} kicker="Join us" title="Build a career with AnnE" drawing="swing">
         <p>We're always looking for surveyors, fabricators, installers and sales consultants who take pride in careful work.</p>
       </PageHero>
       <section className="section">
@@ -248,17 +255,18 @@ const PERSONA_COPY = {
 export function Persona() {
   const { persona } = useParams();
   const c = PERSONA_COPY[persona];
+  const { showStories } = useSite();
   usePageTitle(c?.title);
   if (!c) return <ErrorState error={{ status: 404 }} />;
   return (
     <>
-      <PageHero crumbs={[[c.title]]} kicker="§ Begin your journey" title={c.title} drawing={c.drawing}><p>{c.intro}</p></PageHero>
+      <PageHero crumbs={[[c.title]]} kicker="Begin your journey" title={c.title} drawing={c.drawing}><p>{c.intro}</p></PageHero>
       <section className="section">
         <div className="wrap features four">
           {c.points.map(([t, d], i) => <div key={t} className="feature"><span className="mono">0{i + 1}</span><h3>{t}</h3><p>{d}</p></div>)}
         </div>
       </section>
-      <ProjectsStrip index="" />
+      {showStories && <ProjectsStrip />}
       <section className="section tint">
         <div className="wrap enquire-split">
           <SectionHead kicker="Get in touch" title="Let's talk about your project" />
@@ -292,6 +300,33 @@ You can ask us to update or delete your details at any time by writing to ${sett
 
 ## Updates
 We may update this policy from time to time.`} />
+        </div>
+      </section>
+    </>
+  );
+}
+
+export function Terms() {
+  const { settings } = useSite();
+  usePageTitle("Terms of use");
+  return (
+    <>
+      <PageHero crumbs={[["Terms of use"]]} title="Terms of use" />
+      <section className="section">
+        <div className="wrap narrow">
+          <RichText text={`These terms cover your use of the ${settings.company_name || "AnnE Enterprises"} website.
+
+## Product information
+Pictures, drawings, colours and specifications are for guidance. Sizes, glass, hardware and finish are confirmed after a site measurement.
+
+## Estimates
+Prices shown by the quick estimate tool are indicative and are not an offer. The price that applies is the one in your written quotation.
+
+## Website content
+Please do not copy or reuse the text, pictures or logo on this website without our permission.
+
+## Contact
+Questions about these terms can be sent to ${settings.email || "our team"}.`} />
         </div>
       </section>
     </>

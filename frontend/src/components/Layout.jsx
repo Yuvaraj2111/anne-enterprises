@@ -3,8 +3,9 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useApi } from "../api";
 import Logo from "./Logo";
 import Drawing from "./Drawing";
+import { Icon } from "./Icon";
 
-const SiteCtx = createContext({ settings: {}, nav: [] });
+const SiteCtx = createContext({ settings: {}, nav: [], ready: false, showStories: false });
 export const useSite = () => useContext(SiteCtx);
 
 export function usePageTitle(title, description) {
@@ -16,17 +17,6 @@ export function usePageTitle(title, description) {
 
 export const telHref = (p) => `tel:${(p || "").replace(/[^\d+]/g, "")}`;
 
-const ICONS = {
-  consult: <path d="M4 5h16v11H8l-4 4zM8 9h8M8 12h5" />,
-  pin: <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />,
-  doc: <path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6M12 9v6m-3-3 3 3 3-3" />,
-  phone: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />,
-  calc: <path d="M6 3h12v18H6zM9 7h6M9 11h1m2 0h1m2 0h0M9 15h1m2 0h1m2 0v3" />,
-};
-export const Icon = ({ name, size = 20 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
-    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[name]}</svg>
-);
 
 const MENU = [
   { key: "collection", label: "Our Collection" },
@@ -36,7 +26,11 @@ const MENU = [
   { key: "contact", label: "Contact" },
 ];
 
+// Listed under Projects & Stories, or under Who We Are while that menu is hidden.
+const MORE = [["Blog", "/blog"], ["For architects", "/for/architect"], ["For builders", "/for/builder"]];
+
 function MegaMenu({ which, nav, close }) {
+  const { showStories } = useSite();
   const rooms = useApi("/rooms").data || [];
   if (which === "collection") {
     const main = nav.filter((l) => ["windows", "doors"].includes(l.slug));
@@ -46,7 +40,7 @@ function MegaMenu({ which, nav, close }) {
         {main.map((line) => (
           <div key={line.slug} className="mega-col">
             <Link to={`/collection/${line.slug}`} className="mega-head" onClick={close}>
-              <span className="mono">{line.slug === "windows" ? "01" : "02"}</span> {line.name} →
+              {line.name} →
             </Link>
             {line.categories.map((c) => (
               <Link key={c.slug} to={`/collection/${line.slug}/${c.slug}`} onClick={close}>{c.name}</Link>
@@ -54,11 +48,11 @@ function MegaMenu({ which, nav, close }) {
           </div>
         ))}
         <div className="mega-col">
-          <span className="mega-head"><span className="mono">03</span> More systems</span>
+          <Link to="/collection" className="mega-head" onClick={close}>More systems →</Link>
           {rest.map((l) => <Link key={l.slug} to={`/collection/${l.slug}`} onClick={close}>{l.name}</Link>)}
         </div>
         <div className="mega-col">
-          <span className="mega-head"><span className="mono">04</span> Shop by room</span>
+          <span className="mega-head">Shop by room</span>
           {rooms.map((r) => <Link key={r.slug} to={`/by-room/${r.slug}`} onClick={close}>{r.name}</Link>)}
         </div>
         <Link to="/enquire-now?tab=estimate" className="mega-card" onClick={close}>
@@ -70,21 +64,22 @@ function MegaMenu({ which, nav, close }) {
     );
   }
   const simple = {
-    about: [["Overview", "/who-we-are"], ["Our presence", "/who-we-are#presence"], ["Awards & certifications", "/who-we-are#awards"], ["Sustainability", "/who-we-are#sustainability"], ["Careers", "/careers"]],
-    stories: [["Projects", "/projects-stories"], ["Customer stories", "/projects-stories#stories"], ["Blog", "/blog"], ["For architects", "/for/architect"], ["For builders", "/for/builder"]],
+    about: [["Overview", "/who-we-are"], ["Our presence", "/who-we-are#presence"], ["Awards & certifications", "/who-we-are#awards"], ["Sustainability", "/who-we-are#sustainability"], ["Careers", "/careers"], ...(showStories ? [] : MORE)],
+    stories: [["Projects", "/projects-stories"], ["Customer stories", "/projects-stories#stories"], ...MORE],
     contact: [["Book a consultation", "/enquire-now"], ["Quick estimate", "/enquire-now?tab=estimate"], ["Locate us", "/locate-us"], ["Download brochure", "/download-brochure"], ["Careers", "/careers"]],
   }[which] || [];
   return (
     <div className="mega-list">
-      {simple.map(([label, to], i) => (
-        <Link key={to} to={to} onClick={close}><span className="mono">0{i + 1}</span>{label}</Link>
+      {simple.map(([label, to]) => (
+        <Link key={to} to={to} onClick={close}>{label}</Link>
       ))}
     </div>
   );
 }
 
 function Header() {
-  const { nav, settings } = useSite();
+  const { nav, settings, showStories } = useSite();
+  const menu = MENU.filter((x) => x.key !== "stories" || showStories);
   const [open, setOpen] = useState(null);
   const [mobile, setMobile] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -105,17 +100,17 @@ function Header() {
   return (
     <header className={`site-header ${scrolled ? "is-scrolled" : ""} ${open ? "has-mega" : ""}`} onMouseLeave={() => setOpen(null)}>
       <div className="topline">
-        <span className="mono">Made to measure · Installed by our own team</span>
+        <span className="mono">Made to measure &nbsp;|&nbsp; Installed by our own team</span>
         <span className="topline-r">
-          <a href={telHref(settings.phone)}>{settings.phone}</a>
-          <span className="sep">/</span>
-          <a href={`mailto:${settings.email}`}>{settings.email}</a>
+          <a href={telHref(settings.phone)}><Icon name="phone" size={15} />{settings.phone}</a>
+          <span className="sep">|</span>
+          <a href={`mailto:${settings.email}`}><Icon name="mail" size={15} />{settings.email}</a>
         </span>
       </div>
       <div className="bar">
-        <Link to="/" className="brand" aria-label="AnnE Enterprises home"><Logo /></Link>
+        <Link to="/" className="brand" aria-label="AnnE Enterprises home"><Logo inverse={scrolled} /></Link>
         <nav className={`primary ${mobile ? "is-open" : ""}`} aria-label="Main">
-          {MENU.map((item, idx) =>
+          {menu.map((item, idx) =>
             item.to ? (
               <NavLink key={item.key} to={item.to} className="nav-link" style={{ order: idx * 2 }}>{item.label}</NavLink>
             ) : (
@@ -128,13 +123,13 @@ function Header() {
             )
           )}
           {open && (
-            <div className="mega" style={{ order: MENU.findIndex((m) => m.key === open) * 2 + 1 }}>
+            <div className="mega" style={{ order: menu.findIndex((m) => m.key === open) * 2 + 1 }}>
               <MegaMenu which={open} nav={nav} close={() => { setOpen(null); setMobile(false); }} />
             </div>
           )}
         </nav>
         <div className="bar-actions">
-          <Link to="/enquire-now" className="btn btn-amber btn-sm">Book a consultation</Link>
+          <Link to="/enquire-now" className="btn btn-amber btn-sm"><Icon name="calendar" size={18} /> Book a Consultation</Link>
           <button className={`burger ${mobile ? "is-open" : ""}`} aria-label="Menu" aria-expanded={mobile}
             onClick={() => { setMobile(!mobile); setOpen(mobile ? null : "collection"); }}>
             <span /><span /><span />
@@ -166,58 +161,71 @@ function ActionRail() {
 }
 
 function Footer() {
-  const { nav, settings } = useSite();
+  const { nav, settings, showStories } = useSite();
+  const styles = useApi("/products?category=upvc-windows").data || [];
   const social = ["instagram", "facebook", "youtube", "linkedin"].filter((k) => settings[k]);
+  const [windows, doors, ...rest] = nav;
+  const lineLinks = (line) => line?.categories.map((c) => <Link key={c.slug} to={`/collection/${line.slug}/${c.slug}`}>{c.name}</Link>);
   return (
     <footer className="site-footer">
       <div className="footer-cta">
-        <div>
-          <span className="mono amber">§ Next step</span>
-          <h2 className="display">Let's measure your openings.</h2>
-          <p>A free site visit, honest advice and a written quote. No obligation.</p>
-        </div>
-        <div className="footer-cta-btns">
-          <Link className="btn btn-amber" to="/enquire-now">Book a consultation</Link>
-          <a className="btn btn-ghost-light" href={telHref(settings.phone)}>Call {settings.phone}</a>
+        <div className="wrap footer-cta-in">
+          <span className="footer-tape"><Icon name="tape" size={76} stroke={1.3} /></span>
+          <div>
+            <h2 className="display">Let’s Measure Your Openings.</h2>
+            <p>A free site visit, honest advice and a written quote. No obligation.</p>
+          </div>
+          <div className="footer-cta-btns">
+            <Link className="btn btn-amber" to="/enquire-now"><Icon name="calendar" /> Book a Consultation →</Link>
+            <a className="btn btn-ghost-light" href={telHref(settings.phone)}><Icon name="phone" /> Call Us&nbsp; {settings.phone}</a>
+          </div>
         </div>
       </div>
-      <div className="footer-grid">
+      <div className="wrap footer-grid">
         <div className="footer-brand">
           <Logo inverse />
-          <p>{settings.address}</p>
-          <p>{settings.hours}</p>
+          <p><Icon name="pin" /> {settings.address}</p>
+          <p><Icon name="clock" /> {settings.hours}</p>
           {social.length > 0 && (
             <p className="social">{social.map((k) => <a key={k} href={settings[k]} target="_blank" rel="noreferrer">{k}</a>)}</p>
           )}
         </div>
-        {nav.slice(0, 2).map((line) => (
-          <div key={line.slug}>
-            <h4>{line.name}</h4>
-            {line.categories.map((c) => <Link key={c.slug} to={`/collection/${line.slug}/${c.slug}`}>{c.name}</Link>)}
-            {nav.slice(2).length > 0 && line.slug === "doors" &&
-              nav.slice(2).map((l) => <Link key={l.slug} to={`/collection/${l.slug}`}>{l.name}</Link>)}
+        {windows && (
+          <div>
+            <h4>{windows.name}</h4>
+            {lineLinks(windows)}
+            {styles.map((p) => <Link key={p.slug} to={`/product/${p.slug}`}>{p.name}</Link>)}
           </div>
-        ))}
+        )}
+        {doors && (
+          <div>
+            <h4>{doors.name}</h4>
+            {lineLinks(doors)}
+            {rest.map((l) => <Link key={l.slug} to={`/collection/${l.slug}`}>{l.name}</Link>)}
+          </div>
+        )}
         <div>
           <h4>Company</h4>
           <Link to="/who-we-are">Who we are</Link>
-          <Link to="/the-anne-difference">The AnnE difference</Link>
-          <Link to="/projects-stories">Projects & stories</Link>
+          <Link to="/the-anne-difference">The AnnE Difference</Link>
+          {showStories && <Link to="/projects-stories">Projects &amp; Stories</Link>}
           <Link to="/blog">Blog</Link>
           <Link to="/careers">Careers</Link>
         </div>
         <div>
           <h4>Help</h4>
-          <Link to="/enquire-now">Book a consultation</Link>
-          <Link to="/enquire-now?tab=estimate">Quick estimate</Link>
-          <Link to="/locate-us">Locate us</Link>
-          <Link to="/download-brochure">Download brochure</Link>
+          <Link to="/enquire-now">Book a Consultation</Link>
+          <Link to="/enquire-now?tab=estimate">Quick Estimate</Link>
+          <Link to="/locate-us">Locate Us</Link>
+          <Link to="/download-brochure">Download Brochure</Link>
           <a href={`mailto:${settings.email}`}>{settings.email}</a>
         </div>
       </div>
       <div className="footer-base">
-        <span>© {new Date().getFullYear()} {settings.company_name || "AnnE Enterprises"}. All rights reserved.</span>
-        <span><Link to="/privacy-policy">Privacy policy</Link></span>
+        <div className="wrap">
+          <span>© {new Date().getFullYear()} {settings.company_name || "AnnE Enterprises"}. All rights reserved.</span>
+          <span><Link to="/privacy-policy">Privacy Policy</Link><i>|</i><Link to="/terms-of-use">Terms of Use</Link></span>
+        </div>
       </div>
     </footer>
   );
@@ -236,10 +244,13 @@ function ScrollManager() {
 }
 
 export default function Layout() {
-  const settings = useApi("/settings").data || {};
+  const site = useApi("/settings");
+  const settings = site.data || {};
   const nav = useApi("/nav").data || [];
+  // Switched on in the admin: Site settings, show_projects_stories = true
+  const showStories = settings.show_projects_stories === "true";
   return (
-    <SiteCtx.Provider value={{ settings, nav }}>
+    <SiteCtx.Provider value={{ settings, nav, ready: !site.loading, showStories }}>
       <ScrollManager />
       <a href="#main" className="skip">Skip to content</a>
       <Header />

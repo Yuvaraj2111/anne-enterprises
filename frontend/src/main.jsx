@@ -3,9 +3,10 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
-import { CategoryPage, LinePage, ProductPage, RoomPage } from "./pages/Catalogue";
+import { CategoryPage, CollectionIndex, LinePage, ProductPage, RoomPage } from "./pages/Catalogue";
 import Enquire, { Brochures, LocateUs } from "./pages/Enquire";
-import { About, Blog, BlogPost, Careers, Difference, NotFound, Persona, Privacy, Projects } from "./pages/Company";
+import { About, Blog, BlogPost, Careers, Difference, NotFound, Persona, Privacy, Projects, Terms } from "./pages/Company";
+import "@fontsource-variable/figtree";
 import "./styles.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
@@ -14,6 +15,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Home />} />
+          <Route path="collection" element={<CollectionIndex />} />
           <Route path="collection/:line" element={<LinePage />} />
           <Route path="collection/:line/:category" element={<CategoryPage />} />
           <Route path="product/:slug" element={<ProductPage />} />
@@ -29,6 +31,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
           <Route path="careers" element={<Careers />} />
           <Route path="for/:persona" element={<Persona />} />
           <Route path="privacy-policy" element={<Privacy />} />
+          <Route path="terms-of-use" element={<Terms />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

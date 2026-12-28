@@ -1,6 +1,6 @@
 """Seed the database with the AnnE Enterprises catalogue and starter content.
 
-    python -m app.seed            # seed only if empty
+    python -m app.seed            # seed if empty, otherwise only apply content updates (your edits are kept)
     python -m app.seed --reset    # drop everything and reseed
 """
 import sys
@@ -8,6 +8,7 @@ from datetime import date
 
 from sqlalchemy import select
 
+from . import collection_content as cc
 from . import models as m
 from .database import Base, SessionLocal, engine
 
@@ -56,16 +57,16 @@ RATE = {"upvc": 650, "aluminium": 950, "wood": 1250, "glass": 1100}
 # (line, [(category, material, tagline, [(product, drawing, tagline, extra_feature, rooms, featured)])])
 CATALOGUE = [
     ("Windows", "windows", "Windows that frame the view and keep the weather out", [
-        ("uPVC Windows", "upvc", "Low-maintenance windows for every room", [
-            ("Slider Windows", "slider", "Space-saving panes that glide sideways", "Sashes slide on stainless steel rollers, so they never open into the room or onto a balcony.", ["living-room", "bedroom", "kitchen", "balcony"], True),
-            ("Casement Windows", "casement", "Open wide for the best cross-breeze", "Side-hung sashes open fully outward for maximum ventilation and an easy-to-clean exterior.", ["bedroom", "study-room", "living-room"], True),
-            ("Villa Windows", "villa", "Classic french-style double sash", "Twin sashes meet without a central post, giving a generous, uninterrupted opening.", ["living-room", "bedroom"], False),
-            ("Tilt and Turn Windows", "tilt-turn", "Ventilate safely, open fully when you need", "Tilt the top inward for secure airflow, or turn the handle to swing the whole sash open for cleaning.", ["bedroom", "study-room", "bathroom"], True),
-            ("Fixed Windows", "fixed", "Pure light and view, sealed tight", "No moving parts means the best thermal and acoustic performance for picture windows.", ["living-room", "study-room"], False),
-            ("Combination Windows", "combination", "Fixed, opening and fanlight panels in one frame", "Mix fixed glass with openers and top-hung vents to suit large or unusual openings.", ["living-room", "bedroom"], False),
-            ("Glass to Glass Windows", "glass-corner", "Corner glazing with no corner post", "Two panes meet edge-to-edge at the corner for a wrap-around panoramic view.", ["living-room"], False),
+        ("uPVC Windows", "upvc", "Beautifully designed for light, comfort and everyday living.", [
+            ("Slider Windows", "slider", "Smooth sliding windows designed to save space and bring natural light.", "Sashes slide on stainless steel rollers, so they never open into the room or onto a balcony.", ["living-room", "bedroom", "kitchen", "balcony"], True),
+            ("Casement Windows", "casement", "Enjoy maximum ventilation with elegant, easy-to-operate windows.", "Side-hung sashes open fully outward for maximum ventilation and an easy-to-clean exterior.", ["bedroom", "study-room", "living-room"], True),
+            ("Villa Windows", "villa", "Add timeless elegance with beautifully designed French-style windows.", "Twin sashes meet without a central post, giving a generous, uninterrupted opening.", ["living-room", "bedroom"], False),
+            ("Tilt and Turn Windows", "tilt-turn", "Experience modern convenience with dual-opening windows for ventilation and easy cleaning.", "Tilt the top inward for secure airflow, or turn the handle to swing the whole sash open for cleaning.", ["bedroom", "study-room", "bathroom"], True),
+            ("Fixed Windows", "fixed", "Pure light and view, sealed tight for maximum performance and energy efficiency.", "No moving parts means the best thermal and acoustic performance for picture windows.", ["living-room", "study-room"], False),
+            ("Combination Windows", "combination", "Fixed, opening and fanlight panels in one frame for versatile ventilation and light.", "Mix fixed glass with openers and top-hung vents to suit large or unusual openings.", ["living-room", "bedroom"], False),
+            ("Glass to Glass Windows", "glass-corner", "Corner glazing with no corner post for a seamless, uninterrupted panoramic view.", "Two panes meet edge-to-edge at the corner for a wrap-around panoramic view.", ["living-room"], False),
         ]),
-        ("Aluminium Windows", "aluminium", "Slim frames, bigger glass", [
+        ("Aluminium Windows", "aluminium", "Sleek, strong and contemporary aluminium window solutions for modern homes and commercial spaces.", [
             ("Aluminium Slider Windows", "slider", "Wide, slim-framed sliding panes", "Multi-track options take two, three or four panels across large openings.", ["living-room", "balcony", "bedroom"], True),
             ("Aluminium Casement Windows", "casement", "Strong, slender side-hung windows", "Concealed hinges and slim mullions keep the façade clean.", ["bedroom", "study-room"], False),
             ("Vertical Sliders", "vertical-slider", "Sash windows that slide up and down", "Balanced vertical sashes ventilate without projecting in or out.", ["kitchen", "bathroom"], False),
@@ -248,7 +249,9 @@ def seed(reset: bool = False) -> None:
     Base.metadata.create_all(engine)
     with SessionLocal() as db:
         if db.scalar(select(m.ProductLine.id).limit(1)):
-            print("Database already has data – skipping (use --reset to start over).")
+            done = cc.apply_updates(db)
+            print("Database already has data. " + ("Applied the collection update." if done else "Nothing to update.")
+                  + " (Use --reset to wipe everything and start over.)")
             return
 
         rooms = {}
@@ -263,7 +266,7 @@ def seed(reset: bool = False) -> None:
             db.add(line)
             for ci, (cat_name, mat, cat_tag, products) in enumerate(cats):
                 cat = m.Category(line=line, name=cat_name, slug=slugify(cat_name), material=mat.capitalize() if mat != "upvc" else "uPVC",
-                                 tagline=cat_tag, description=cat_tag + ".", sort_order=ci)
+                                 tagline=cat_tag, description=cat_tag.rstrip(".") + ".", sort_order=ci)
                 db.add(cat)
                 base_features = {"upvc": UPVC, "aluminium": ALU, "wood": WOOD, "glass": GLASS}[mat]
                 for pi, (pname, drawing, ptag, extra, room_slugs, featured) in enumerate(products):
@@ -276,11 +279,11 @@ def seed(reset: bool = False) -> None:
                     db.add(m.Product(
                         category=cat, name=pname, slug=slug, tagline=ptag, drawing=drawing,
                         description=f"{extra} Made to measure for your opening and installed by our trained team.",
-                        features=[{"title": "How it works", "text": extra}] + base_features,
+                        features=cc.add_highlights(slug, [{"title": "How it works", "text": extra}] + base_features),
                         specs=dict(SPEC[mat]), colours=COLOURS[mat], rate_per_sqft=RATE[mat] * (1.25 if drawing in ("lift-slide", "slide-fold", "glass-corner", "corner-slider") else 1),
                         is_featured=featured, sort_order=pi, rooms=[rooms[r] for r in room_slugs],
                         seo_title=f"{pname} | AnnE Enterprises",
-                        seo_description=f"{ptag}. Made-to-measure {pname.lower()} from AnnE Enterprises, Tamil Nadu.",
+                        seo_description=f"{ptag.rstrip('.')}. Made-to-measure {pname.lower()} from AnnE Enterprises, Tamil Nadu.",
                     ))
 
         for i, (title, loc, seg, summary, used, year) in enumerate(PROJECTS):
@@ -316,6 +319,8 @@ def seed(reset: bool = False) -> None:
 
         for key, value, label in SETTINGS:
             db.add(m.SiteSetting(key=key, value=value, label=label))
+        cc.add_missing_flags(db)
+        db.add(m.SiteSetting(key="_content_version", value=cc.CONTENT_VERSION, label="Internal, please do not edit"))
 
         db.commit()
         print("Seeded catalogue, rooms, projects, blog, FAQs, settings.")

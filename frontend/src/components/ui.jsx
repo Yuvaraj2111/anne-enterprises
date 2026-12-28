@@ -1,55 +1,113 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { api } from "../api";
+import { api, mediaUrl } from "../api";
+import { exploreLabel, productPhoto } from "../collection";
 import Drawing from "./Drawing";
+import { Icon } from "./Icon";
 import { Media } from "./Art";
 
-export function SectionHead({ index, kicker, title, children, align = "left", light = false }) {
+/** Small capitals line above a heading. Keeps the lower-case "u" in uPVC. */
+export function Kicker({ children }) {
+  const parts = String(children).split("uPVC");
+  return <span className="mono kicker"><span>{parts.map((t, i) => <span key={i}>{i > 0 && <><i>u</i>PVC</>}{t}</span>)}</span></span>;
+}
+
+export function SectionHead({ kicker, title, accent, children, align = "left", light = false }) {
   return (
     <div className={`section-head align-${align} ${light ? "is-light" : ""}`}>
-      <span className="mono kicker">{index && <b>§ {index}</b>} {kicker}</span>
-      <h2 className="display">{title}</h2>
+      {kicker && <Kicker>{kicker}</Kicker>}
+      <h2 className="display">{title}{accent && <> <em>{accent}</em></>}</h2>
       {children && <p className="lede">{children}</p>}
     </div>
   );
 }
 
-export function PageHero({ crumbs = [], kicker, title, children, drawing, aside }) {
+export function Benefits({ items }) {
   return (
-    <section className="page-hero blueprint">
-      <div className="wrap page-hero-inner">
-        <div>
+    <ul className="benefits">
+      {items.map(([icon, a, b]) => <li key={a + b}><Icon name={icon} size={34} stroke={1.5} /><span>{a}<br />{b}</span></li>)}
+    </ul>
+  );
+}
+
+/** Page header. With a photo or drawing it gets the slanted picture panel on the right. */
+export function PageHero({ crumbs = [], kicker, title, accent, children, drawing, photo, alt = "" }) {
+  return (
+    <section className={`page-hero ${photo || drawing ? "has-art" : ""}`}>
+      <div className="wrap">
+        <div className="page-hero-copy">
           {crumbs.length > 0 && (
-            <nav className="crumbs mono" aria-label="Breadcrumb">
+            <nav className="crumbs" aria-label="Breadcrumb">
               <Link to="/">Home</Link>
               {crumbs.map(([label, to]) => (
                 <span key={label}> / {to ? <Link to={to}>{label}</Link> : <span aria-current="page">{label}</span>}</span>
               ))}
             </nav>
           )}
-          {kicker && <span className="mono kicker">{kicker}</span>}
-          <h1 className="display xl">{title}</h1>
+          {kicker && <Kicker>{kicker}</Kicker>}
+          <h1 className="display xl">{title}{accent && <> <em>{accent}</em></>}</h1>
           {children && <div className="lede">{children}</div>}
         </div>
-        {drawing && <div className="page-hero-art"><Drawing type={drawing} dims /></div>}
-        {aside}
       </div>
+      {(photo || drawing) && <SlantArt photo={photo} drawing={drawing} alt={alt} />}
     </section>
   );
 }
 
+export function SlantArt({ photo, drawing, alt = "" }) {
+  return (
+    <div className="slant">
+      <div className="slant-in">{photo ? <img src={mediaUrl(photo)} alt={alt} /> : <Drawing type={drawing} />}</div>
+    </div>
+  );
+}
+
+const two = (n) => String(n).padStart(2, "0");
+
+export const Ticks = ({ items = [] }) => (
+  <ul className="ticklist">{items.map((t) => <li key={t}><Icon name="check" size={16} stroke={2.6} />{t}</li>)}</ul>
+);
+
+/** Collection card: photo, name, line drawing and three ticked points. */
 export function ProductCard({ p, index }) {
+  const photo = productPhoto(p);
   return (
     <Link to={`/product/${p.slug}`} className="pcard">
-      <div className="pcard-art ticks">
-        <Media src={p.image_url} alt={p.name} fallback={<Drawing type={p.drawing} />} />
+      <div className="pcard-art">
+        <Media src={photo} alt={p.name} fallback={<Drawing type={p.drawing} />} />
+        {index !== undefined && <span className="pcard-num">{two(index + 1)}</span>}
         {p.material && <span className="chip">{p.material}</span>}
       </div>
       <div className="pcard-body">
-        {index !== undefined && <span className="mono idx">{String(index + 1).padStart(2, "0")}</span>}
         <h3>{p.name}</h3>
         <p>{p.tagline}</p>
-        <span className="more">View details <span aria-hidden>→</span></span>
+        <div className="pcard-info">
+          {photo && <Drawing type={p.drawing} />}
+          <Ticks items={p.highlights} />
+        </div>
+        <span className="btn btn-navy">{exploreLabel(p.category_slug)} →</span>
+      </div>
+    </Link>
+  );
+}
+
+/** Wider card used for the second row of a collection. */
+export function WideCard({ p, index }) {
+  const photo = productPhoto(p);
+  return (
+    <Link to={`/product/${p.slug}`} className="pcard wcard">
+      <div className="pcard-art">
+        <Media src={photo} alt={p.name} fallback={<Drawing type={p.drawing} />} />
+        <span className="wcard-corner" />
+      </div>
+      <div className="wcard-body">
+        <div>
+          <span className="wcard-num">{two(index + 1)}</span>
+          <h3>{p.name}</h3>
+          <p>{p.tagline}</p>
+          <span className="btn btn-navy">{exploreLabel(p.category_slug)} →</span>
+        </div>
+        {photo ? <Drawing type={p.drawing} /> : <Ticks items={p.highlights} />}
       </div>
     </Link>
   );
@@ -63,7 +121,7 @@ export function ErrorState({ error }) {
   if (error?.status === 404) {
     return (
       <div className="state wrap">
-        <h2 className="display">Not found</h2>
+        <h2 className="display">Page not found</h2>
         <p>We couldn't find that page. <Link to="/">Go back home</Link>.</p>
       </div>
     );
@@ -78,7 +136,7 @@ export function Faqs({ items }) {
       {items.map((f, i) => (
         <div key={f.id} className={`faq ${open === i ? "is-open" : ""}`}>
           <button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}>
-            <span className="mono">{String(i + 1).padStart(2, "0")}</span>
+            <span className="mono">{two(i + 1)}</span>
             <span>{f.question}</span>
             <span className="plus" aria-hidden />
           </button>
@@ -123,8 +181,17 @@ const PERSONAS = [
   ["other", "Other"],
 ];
 
-/** Generic lead form posting to /api/enquiries. */
-export function EnquiryForm({ kind = "consultation", interest, title, compact = false, persona, cta = "Request a call back", onDone }) {
+function Field({ label, icon, required, children }) {
+  return (
+    <label className="field">
+      <span>{label}{required && <b className="req"> *</b>}</span>
+      <span className="field-in"><Icon name={icon} size={19} />{children}</span>
+    </label>
+  );
+}
+
+/** Generic lead form posting to /api/enquiries. `strict` also asks for email, city and consent. */
+export function EnquiryForm({ kind = "consultation", interest, title, compact = false, strict = false, persona, cta = "Request a Callback", onDone }) {
   const loc = useLocation();
   const [status, setStatus] = useState({ state: "idle" });
   async function submit(e) {
@@ -167,17 +234,19 @@ export function EnquiryForm({ kind = "consultation", interest, title, compact = 
     <form className={`form ${compact ? "is-compact" : ""}`} onSubmit={submit}>
       {title && <h3 className="form-title">{title}</h3>}
       <div className="fields">
-        <label><span>Full name *</span><input name="name" required minLength={2} autoComplete="name" /></label>
-        <label><span>Mobile number *</span><input name="phone" required inputMode="tel" pattern="[0-9+ \-]{8,16}" autoComplete="tel" /></label>
-        <label><span>Email</span><input name="email" type="email" autoComplete="email" /></label>
-        <label><span>City</span><input name="city" autoComplete="address-level2" /></label>
-        {!compact && <label><span>Pincode</span><input name="pincode" inputMode="numeric" maxLength={6} /></label>}
+        <Field label="Full Name" icon="user" required><input name="name" required minLength={2} autoComplete="name" placeholder="Enter your full name" /></Field>
+        <Field label="Mobile Number" icon="phone" required><input name="phone" required inputMode="tel" pattern="[0-9+ \-]{8,16}" autoComplete="tel" placeholder="Enter mobile number" /></Field>
+        <Field label="Email" icon="mail" required={strict}><input name="email" type="email" required={strict} autoComplete="email" placeholder="Enter your email" /></Field>
+        <Field label="City" icon="pin" required={strict}><input name="city" required={strict} autoComplete="address-level2" placeholder="Enter your city" /></Field>
+        {!compact && <Field label="Pincode" icon="pin"><input name="pincode" inputMode="numeric" maxLength={6} placeholder="Enter pincode" /></Field>}
         {!persona && (
-          <label><span>I am a</span>
-            <select name="persona" defaultValue="homeowner">
-              {PERSONAS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-            </select>
-          </label>
+          <div className={compact ? "span-2" : ""}>
+            <Field label="I Am A" icon="users" required={strict}>
+              <select name="persona" defaultValue="homeowner">
+                {PERSONAS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select>
+            </Field>
+          </div>
         )}
         {!compact && (
           <label className="span-2"><span>What are you looking for?</span>
@@ -187,10 +256,14 @@ export function EnquiryForm({ kind = "consultation", interest, title, compact = 
         <input name="website" className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       </div>
       {status.state === "error" && <p className="form-error" role="alert">{status.message}</p>}
-      <button className="btn btn-blue" disabled={status.state === "sending"}>
-        {status.state === "sending" ? "Sending…" : cta}
+      <button className="btn btn-navy btn-wide" disabled={status.state === "sending"}>
+        {status.state === "sending" ? "Sending…" : <><Icon name="phone" /> {cta} →</>}
       </button>
-      <p className="fine">By submitting, you agree to be contacted by AnnE Enterprises about your enquiry.</p>
+      {strict ? (
+        <label className="consent"><input type="checkbox" required /> I agree to be contacted by AnnE Enterprises about my enquiry.</label>
+      ) : (
+        <p className="fine">By submitting, you agree to be contacted by AnnE Enterprises about your enquiry.</p>
+      )}
     </form>
   );
 }

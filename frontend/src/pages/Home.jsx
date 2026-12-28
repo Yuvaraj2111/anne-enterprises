@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useApi } from "../api";
+import { heroPhoto } from "../collection";
+import DoorHero from "../components/DoorHero";
 import { usePageTitle, useSite } from "../components/Layout";
 import Drawing from "../components/Drawing";
 import { BuildingArt, Media } from "../components/Art";
@@ -24,48 +26,11 @@ const PERSONA_CARDS = [
   ["explore", "Just exploring", "Browse windows and doors by room or by style", "slider"],
 ];
 
-function Hero() {
-  const { settings } = useSite();
-  const words = (settings.hero_title || "Light in. Weather out.").split(" ");
-  return (
-    <section className="hero blueprint">
-      <div className="wrap hero-grid">
-        <div className="hero-copy">
-          <span className="mono kicker">§ 00 — uPVC & aluminium windows and doors</span>
-          <h1 className="display hero-title">
-            {words.map((w, i) => <span key={i}><span className="w" style={{ animationDelay: `${i * 90}ms` }}>{w}</span>{" "}</span>)}
-          </h1>
-          <p className="lede">{settings.hero_subtitle}</p>
-          <div className="hero-ctas">
-            <Link to="/enquire-now" className="btn btn-blue">Book a free consultation</Link>
-            <Link to="/enquire-now?tab=estimate" className="btn btn-line">Get a quick estimate</Link>
-          </div>
-          <dl className="stats">
-            <div><dt>{settings.stat_years}</dt><dd>years of experience</dd></div>
-            <div><dt>{settings.stat_homes}</dt><dd>homes fitted</dd></div>
-            <div><dt>{settings.stat_cities}</dt><dd>cities served</dd></div>
-          </dl>
-        </div>
-        <div className="hero-art">
-          <div className="sheet">
-            <div className="sheet-head mono"><span>DWG A-101</span><span>SLIDER · ELEVATION</span><span>1:20</span></div>
-            <Drawing type="slider" dims className="hero-drawing is-animated" />
-            <div className="callout c1"><b>01</b> Multi-chamber profile</div>
-            <div className="callout c2"><b>02</b> EPDM weather seal</div>
-            <div className="callout c3"><b>03</b> Steel-reinforced sash</div>
-            <div className="sheet-foot mono"><span>AnnE Enterprises</span><span>Made to measure</span></div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function Personas() {
   return (
     <section className="section">
       <div className="wrap">
-        <SectionHead index="01" kicker="Start here" title="Begin your journey with AnnE">
+        <SectionHead kicker="Start here" title="Begin your journey with AnnE">
           Tell us who you are and we'll guide you from there.
         </SectionHead>
         <div className="persona-grid">
@@ -92,12 +57,12 @@ function Browse() {
   const roomDrawing = { "living-room": "slide-fold", bedroom: "tilt-turn", kitchen: "slider", bathroom: "louver", "study-room": "fixed", balcony: "lift-slide" };
   const items = tab === "space"
     ? rooms.map((r) => ({ key: r.slug, to: `/by-room/${r.slug}`, title: r.name, sub: r.headline, img: r.image_url, d: roomDrawing[r.slug] || "casement" }))
-    : nav.flatMap((l) => l.categories.map((c) => ({ key: c.slug, to: `/collection/${l.slug}/${c.slug}`, title: c.name, sub: c.tagline, img: c.image_url, d: l.slug === "doors" ? (c.material === "Wood" ? "panel" : "slider") : l.slug === "windows" ? "casement" : l.slug === "facade" ? "facade" : l.slug === "accessories" ? "handle" : l.slug === "protec" ? "mesh" : "partition" })));
+    : nav.flatMap((l) => l.categories.map((c) => ({ key: c.slug, to: `/collection/${l.slug}/${c.slug}`, title: c.name, sub: c.tagline, img: heroPhoto(c), d: l.slug === "doors" ? (c.material === "Wood" ? "panel" : "slider") : l.slug === "windows" ? "casement" : l.slug === "facade" ? "facade" : l.slug === "accessories" ? "handle" : l.slug === "protec" ? "mesh" : "partition" })));
   return (
     <section className="section tint" id="browse">
       <div className="wrap">
         <div className="head-row">
-          <SectionHead index="02" kicker="Browse" title="Find your perfect fit" />
+          <SectionHead kicker="Browse" title="Find your perfect fit" />
           <div className="tabs" role="tablist">
             <button role="tab" aria-selected={tab === "space"} className={tab === "space" ? "is-on" : ""} onClick={() => setTab("space")}>By space</button>
             <button role="tab" aria-selected={tab === "collection"} className={tab === "collection" ? "is-on" : ""} onClick={() => setTab("collection")}>By collection</button>
@@ -126,11 +91,11 @@ function Featured() {
     <section className="section">
       <div className="wrap">
         <div className="head-row">
-          <SectionHead index="03" kicker="Most chosen" title="Favourites in Tamil Nadu homes" />
-          <Link to="/collection/windows" className="link-arrow">See all windows →</Link>
+          <SectionHead kicker="Most chosen" title="Favourites in Tamil Nadu homes" />
+          <Link to="/collection" className="btn btn-line">See the full collection →</Link>
         </div>
         <div className="pgrid">
-          {products.map((p, i) => <ProductCard key={p.id} p={p} index={i} />)}
+          {products.map((p) => <ProductCard key={p.id} p={p} />)}
         </div>
       </div>
     </section>
@@ -146,9 +111,9 @@ function Process() {
     return () => clearInterval(t);
   }, [paused]);
   return (
-    <section className="section process-sec blueprint-dark">
+    <section className="section process-sec dark">
       <div className="wrap">
-        <SectionHead index="04" kicker="How we work" title="From first visit to final fit, we handle it all" light />
+        <SectionHead kicker="How we work" title="From first visit to final fit, we handle it all" light />
         <div className="process" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
           <ol className="process-steps">
             {PROCESS.map(([t], i) => (
@@ -172,7 +137,7 @@ function Process() {
   );
 }
 
-export function ProjectsStrip({ index = "05" }) {
+export function ProjectsStrip() {
   const projects = useApi("/projects?featured=true").data || [];
   const [i, setI] = useState(0);
   if (!projects.length) return null;
@@ -181,7 +146,7 @@ export function ProjectsStrip({ index = "05" }) {
     <section className="section">
       <div className="wrap">
         <div className="head-row">
-          <SectionHead index={index} kicker="Our work" title="Projects we're proud of">
+          <SectionHead kicker="Our work" title="Projects we're proud of">
             From family homes to resorts and offices, see how our clients brought their plans to life.
           </SectionHead>
           <div className="pager mono">
@@ -216,7 +181,7 @@ function Difference() {
     <section className="section difference">
       <div className="wrap diff-grid">
         <div>
-          <SectionHead index="06" kicker="Why AnnE" title="The AnnE difference" light />
+          <SectionHead kicker="Why AnnE" title="The AnnE difference" light />
           <Link to="/the-anne-difference" className="btn btn-amber">See what sets us apart</Link>
         </div>
         <ul className="diff-list">
@@ -256,17 +221,17 @@ function Ctas() {
     <section className="section">
       <div className="wrap cta-pair">
         <Link to="/locate-us" className="cta-card cta-studio">
-          <span className="mono">§ Visit</span>
+          <span className="mono">Visit</span>
           <h3 className="display">See it, touch it, open it</h3>
           <p>Visit our experience studio to try the hardware, compare finishes and feel the quiet for yourself.</p>
           <span className="btn btn-amber btn-sm">Book a visit</span>
           <Drawing type="lift-slide" />
         </Link>
         <Link to="/enquire-now?tab=estimate" className="cta-card cta-estimate">
-          <span className="mono">§ Estimate</span>
+          <span className="mono">Estimate</span>
           <h3 className="display">Get a quick estimate</h3>
           <p>Enter your window sizes and get an indicative price range in under a minute.</p>
-          <span className="btn btn-blue btn-sm">Get started</span>
+          <span className="btn btn-navy btn-sm">Get started</span>
           <Drawing type="combination" dims />
         </Link>
       </div>
@@ -274,14 +239,14 @@ function Ctas() {
   );
 }
 
-export function BlogStrip({ title = "The AnnE edit", index = "07" }) {
+export function BlogStrip({ title = "The AnnE edit" }) {
   const posts = (useApi("/blog?limit=3").data || []).slice(0, 3);
   if (!posts.length) return null;
   return (
     <section className="section tint">
       <div className="wrap">
         <div className="head-row">
-          <SectionHead index={index} kicker="Ideas & advice" title={title} />
+          <SectionHead kicker="Ideas & advice" title={title} />
           <Link to="/blog" className="link-arrow">Read the blog →</Link>
         </div>
         <div className="post-grid">{posts.map((p, i) => <PostCard key={p.id} p={p} i={i} />)}</div>
@@ -309,7 +274,7 @@ function FaqSection() {
   return (
     <section className="section">
       <div className="wrap faq-wrap">
-        <SectionHead index="08" kicker="Questions" title="Good to know">
+        <SectionHead kicker="Questions" title="Good to know">
           Still unsure? <Link to="/enquire-now">Ask our team</Link> — we're happy to help.
         </SectionHead>
         <Faqs items={faqs.slice(0, 6)} />
@@ -320,16 +285,17 @@ function FaqSection() {
 
 export default function Home() {
   usePageTitle(null);
+  const { showStories } = useSite();
   return (
     <>
-      <Hero />
+      <DoorHero />
       <Personas />
       <Browse />
       <Featured />
       <Process />
-      <ProjectsStrip />
+      {showStories && <ProjectsStrip />}
       <Difference />
-      <Testimonials />
+      {showStories && <Testimonials />}
       <Ctas />
       <BlogStrip />
       <FaqSection />

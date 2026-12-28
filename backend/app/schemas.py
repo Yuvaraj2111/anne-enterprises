@@ -31,6 +31,7 @@ class ProductCard(ORM):
     category_slug: str | None = None
     category_name: str | None = None
     material: str | None = None
+    highlights: list[str] = []
 
 
 class CategoryBrief(ORM):

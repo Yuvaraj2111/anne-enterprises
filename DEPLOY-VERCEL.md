@@ -106,6 +106,14 @@ Project → **Settings → Domains** → add `yourdomain.com` (and `www`). Verce
 
 ---
 
+## Updating a site that is already live
+
+1. Copy everything inside the `anne-enterprises` folder from the new zip into your repository, replacing the old files.
+2. Commit and push. Vercel builds and deploys it.
+3. Nothing to run on the database. On its first start the new version updates the starter text for the collection pages
+   and adds the `show_projects_stories` setting. Text you edited yourself in the admin is kept.
+   If the cards still show the old text, run `python -m app.seed` again as in Step 5 (without `--reset`, which wipes the database).
+
 ## Things to know
 
 **Upload size.** Vercel limits a request to 4.5 MB, so the admin Media library accepts files up to **4 MB** on Vercel.

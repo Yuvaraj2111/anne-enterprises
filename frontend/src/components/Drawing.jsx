@@ -67,13 +67,13 @@ function Frame({ x, y, w, h, children }) {
   );
 }
 
-function Dim({ x1, x2, y, label }) {
+function Dim({ x1, x2, y, label, below }) {
   return (
     <g className="d-dim">
       <line x1={x1} y1={y} x2={x2} y2={y} />
       <line x1={x1} y1={y - 4} x2={x1} y2={y + 4} />
       <line x1={x2} y1={y - 4} x2={x2} y2={y + 4} />
-      {label && <text x={(x1 + x2) / 2} y={y - 4} textAnchor="middle">{label}</text>}
+      {label && <text x={(x1 + x2) / 2} y={below ? y + 9 : y - 4} textAnchor="middle">{label}</text>}
     </g>
   );
 }
@@ -344,7 +344,7 @@ export default function Drawing({ type = "casement", dims = false, className = "
     <svg viewBox={`0 0 ${W} ${W}`} className={`drawing ${className}`} aria-hidden="true">
       {draw()}
       {dims && !["glass-corner", "corner-slider", "handle", "partition", "shower"].includes(type) && (
-        <Dim x1={box.x} x2={box.x + box.w} y={box.y + box.h + (isDoor ? 6 : 28)} label="WIDTH" />
+        <Dim x1={box.x} x2={box.x + box.w} y={box.y + box.h + (isDoor ? 6 : 28)} label="WIDTH" below={isDoor} />
       )}
     </svg>
   );

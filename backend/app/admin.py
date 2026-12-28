@@ -109,7 +109,8 @@ class ProductAdmin(ModelView, model=m.Product):
         "drawing": "Line drawing shown when there is no photo: slider, slider-door, casement, tilt-turn, fixed, villa, "
                    "combination, glass-corner, vertical-slider, louver, slide-fold, lift-slide, corner-slider, "
                    "swing, panel, partition, shower, facade, handle, mesh",
-        "features": 'JSON list, e.g. [{"title": "Weather sealed", "text": "EPDM gaskets..."}]',
+        "features": 'JSON list, e.g. [{"title": "Weather sealed", "text": "EPDM gaskets...", "highlight": true}]. '
+                    'The first three with "highlight": true are the ticked points on the collection cards.',
         "specs": 'JSON object, e.g. {"Max sash height": "1800 mm"}',
         "colours": 'JSON list, e.g. [{"name": "White", "hex": "#ffffff"}]',
         "image_url": "Paste a URL from Media library (left menu).",
@@ -208,6 +209,7 @@ class SettingAdmin(ModelView, model=m.SiteSetting):
     name, name_plural, icon, category = "Setting", "Site settings", "fa-solid fa-sliders", "Company"
     column_list = [m.SiteSetting.key, m.SiteSetting.label, m.SiteSetting.value]
     column_searchable_list = [m.SiteSetting.key, m.SiteSetting.label]
+    column_descriptions = {"value": "For show_ settings, type true to show the page or false to hide it."}
     form_excluded_columns = [m.SiteSetting.created_at, m.SiteSetting.updated_at]
     page_size = 100
 

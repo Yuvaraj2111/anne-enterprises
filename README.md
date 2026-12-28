@@ -1,6 +1,6 @@
 # AnnE Enterprises — Website, API & Admin
 
-A full website for **AnnE Enterprises (uPVC windows & doors)**, with the same structure and features as fenesta.com but its own "blueprint" design built around your logo colours (#174A9C blue and #FFBF00 amber).
+A full website for **AnnE Enterprises (uPVC windows & doors)**, with its own navy and amber design built around your logo colours (#174A9C blue and #FFBF00 amber).
 
 | Part | Tech | Folder |
 |---|---|---|
@@ -15,6 +15,7 @@ A full website for **AnnE Enterprises (uPVC windows & doors)**, with the same st
 
 | Fenesta feature | AnnE version |
 |---|---|
+| All collections on one page | `/collection` |
 | Mega menu: Windows / Doors / Partitions / Facade / Protec / Accessories | `/collection/:line` and `/collection/:line/:category`, generated from the DB |
 | Product pages | `/product/:slug`: drawing or photo gallery, features, specs table, colour swatches, rooms, enquiry form, related products |
 | Shop by room | `/by-room/:slug`: planning tips and recommended products |
@@ -35,8 +36,16 @@ A full website for **AnnE Enterprises (uPVC windows & doors)**, with the same st
 
 Every form (consultation, estimate, brochure, studio visit, career) saves to the **Enquiries** table. Leads appear on the admin dashboard and can be filtered, updated (`new → contacted → won/lost`) and exported to CSV.
 
+### Home page door
+The home page opens with a closed sliding door. Clicking it (or scrolling down) slides it open to show the headline and buttons. The code is in `frontend/src/components/DoorHero.jsx`.
+
+### Projects & Stories switch
+The Projects & Stories page, its menu and footer links, the home page projects section and customer stories are **hidden**. To show them again, open Admin → Company → **Site settings**, edit `show_projects_stories` and change its value from `false` to `true`. No redeploy is needed. While it is hidden, Blog, For architects and For builders are listed under Who We Are.
+
 ### Images
-Until you upload photos, every product, project and post shows a built-in **architectural line drawing** (slider, casement, tilt & turn, bi-fold and so on). To use photos:
+The seven uPVC windows, the collection headers and the home page use pictures cut from the design images you supplied (`frontend/public/images/collection/`, listed in `frontend/src/collection.js`). They were small and have been enlarged, so replace them with your original photos when you can. A photo set in the admin always wins over these.
+
+Everything else shows a built-in **line drawing** until you upload a photo. To use photos:
 1. In the admin, open **Media library** and upload a photo.
 2. Copy its URL into the `Image url` field of a product, category, room, project or blog post.
 
@@ -94,6 +103,7 @@ Build the frontend (`npm run build`), then start FastAPI with `FRONTEND_DIST=../
 |---|---|
 | **Dashboard** | Lead counts by status and type, plus the latest 10 enquiries |
 | Leads → **Enquiries** | All form submissions: filter by type, status, city or persona; add notes; export CSV/JSON |
+| Company → **Site settings** → `show_projects_stories` | `true` shows Projects & Stories, `false` hides it |
 | Catalogue → **Product lines / Categories / Products / Rooms** | Everything in the mega menu and product pages. `rate_per_sqft` drives the estimator. `features`, `specs` and `colours` are JSON (examples shown under each field) |
 | Content → **Projects, Testimonials, Blog posts, FAQs, Awards, Brochures** | Site content. Blog body: blank line = paragraph, `## ` = heading, `- ` = bullet |
 | Company → **Showrooms & dealers, Careers, Site settings** | Addresses and map pins, job openings, and phone, WhatsApp, email, address, hours, hero text, stats and social links |
@@ -109,7 +119,7 @@ Build the frontend (`npm run build`), then start FastAPI with `FRONTEND_DIST=../
 - [ ] **Awards:** add real certifications (the section stays hidden when empty).
 - [ ] **Careers:** the two seeded openings are inactive; activate or edit them as needed.
 - [ ] **Estimator rates:** adjust `rate_per_sqft` per product to match your actual pricing.
-- [ ] Have the privacy policy reviewed for your business.
+- [ ] Have the privacy policy and terms of use reviewed for your business.
 - [ ] **Logo:** the logo is rebuilt from your SVG. Your file uses the Heavitas and Glacial Indifference fonts as live text, which most visitors won't have installed. For a pixel-exact logo, export it from Illustrator with *Type → Create Outlines* and send it over, or replace `frontend/src/components/Logo.jsx`. Also check the tagline: the outlined text in your file reads "uPVC windows & door" (no "s"). The site uses "upvc windows & doors".
 
 ## API overview
@@ -133,6 +143,7 @@ anne-enterprises/
 │   │   ├── api.py          Public REST API + estimator
 │   │   ├── admin.py        SQLAdmin views, auth, dashboard, media library
 │   │   ├── seed.py         Catalogue + starter content
+│   │   ├── collection_content.py  Collection card copy, on/off switches, one-time content update
 │   │   ├── catalogue.py    Generates the brochure PDF from the DB
 │   │   └── templates/      Admin dashboard & media pages
 │   └── Dockerfile
